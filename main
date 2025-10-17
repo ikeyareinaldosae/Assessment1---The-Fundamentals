@@ -1,0 +1,251 @@
+import random
+
+# ----------------- Monster Class -----------------
+class Monster:
+    def __init__(self, name, hp = 50, str_ = 1, defs = 1, spd = 1):
+        self.name = name
+        self.hunger = 50
+        
+        # Training status
+        self.hp = hp
+        self.str = str_
+        self.defs = defs
+        self.spd = spd
+        
+    def train(self):
+        print("\nChoose a type of training: (1) Strength | (2) Defense | (3) Speed")
+        choice = input("> ")
+        
+        if choice == "1":
+            random_num = random.randint(1, 5)
+            print(f"\n👊 STR: {self.str} (+{random_num})")
+            self.str += random_num
+            print("     ⬇️")
+            print(f"👊 STR: {self.str}")
+            self.hunger -= random.randint(5, 10)
+            print(f"\n{self.name} got a bit more pekish with all this training!")
+            print(f"Hunger: {self.hunger}")
+        elif choice == "2":
+            random_num = random.randint(1, 5)
+            print(f"\n🦾 DEF: {self.defs} (+{random_num})")
+            self.defs += random_num
+            print("     ⬇️")
+            print(f"🦾 DEF: {self.defs}")
+            self.hunger -= random.randint(5, 10)
+            print(f"\n{self.name} got a bit more pekish with all this training!")
+            print(f"Hunger: {self.hunger}")
+        elif choice == "3":
+            random_num = random.randint(1, 5)
+            print(f"\n⚡SPD: {self.spd} (+{random_num})")
+            self.spd += random_num
+            print("     ⬇️")
+            print(f"⚡SPD: {self.spd}")
+            self.hunger -= random.randint(5, 10)
+            print(f"\n{self.name} got a bit more pekish with all this training!")
+            print(f"Hunger: {self.hunger}")
+        else:
+            print("Invalid choice!")
+
+    def rest(self):
+        self.hp += 20
+        self.hunger -= 10
+        print(f"{self.name} took a nap. HP +20, Hunger -10")
+
+    def status(self):
+        print(f"Hunger: {self.hunger}")
+        
+    def battle_stats(self):
+        print()
+        print(f"❤️ HP: {self.hp}")
+        print(f"👊 STR: {self.str}")
+        print(f"🦾 ️️DEF: {self.defs}")
+        print(f"⚡ SPD: {self.spd}")
+
+    def is_alive(self):
+        return all(stat > 0 for stat in [self.hunger, self.hp])
+        
+# ----------------- Player Class ------------------       
+class Player:
+    def __init__(self):
+        self.gold = 50
+        self.food = 0
+        self.potion = 0
+
+    def add_gold(self, value):
+        self.gold += value
+        print(f"\nYour current 🪙 is: {self.gold}")
+    
+    def subtract_gold(self, value):
+        self.gold -= value
+        print(f"\nYour current 🪙 is: {self.gold}")
+    
+    def feed(self, monster):
+        if self.food >= 1:
+            monster.hunger += 15
+            self.food -= 1
+            print(f"You fed {monster.name}. Hunger +15")
+        else:
+            print("\nNot enough food, go buy some more!")
+            
+# ----------------- Shop System -------------------
+def buy(monster, player):
+    print("\nWhat would you like to buy?")
+    print(f"🪙: {player.gold}g")
+    print("\n(1) 🧪 Potion ..... 10g")
+    print("(2) 🍖 Food ..... 5g")
+    choice = input("> ")
+    
+    if choice == "1":
+        if player.gold >= 10:
+            print("\n🧪 Potion bought!")
+            player.potion += 1      
+            print(f"Now you have {player.potion} potion(s) in your bag!")
+            player.subtract_gold(10)
+        else:
+            print("Not enough gold!")
+    elif choice == "2":
+        if player.gold >= 5:
+            print("\n🍖 Food bought!")
+            player.food += 1
+            print(f"Now you have {player.food} piece(s) of food in your bag!")
+            player.subtract_gold(5)
+        else:
+            print("Not enough gold!")
+    else:
+        print("Invalid choice.")
+        
+# ---------------- Battle System ------------------        
+def battle(monster, player, enemy):
+    while monster.is_alive() and enemy.is_alive():
+        print(f"\n{monster.name}: ❤️{monster.hp}HP | {enemy.name}: 💜{enemy.hp}HP")
+        choice = input("Do you want to 💥(A)ttack  or ➕(H)eal? ").lower()
+
+        # --- Selection ---
+        if choice == "a":
+            attack(monster, enemy)
+        elif choice == "h":
+            heal(monster, player)
+        else:
+            print("Invalid choice!")
+
+        # --- Enemy Turn ---
+        if enemy.is_alive():
+            attack(enemy, monster)
+
+    # --- Selection ---
+    if monster.is_alive():
+        reward = random.randint(10,30)
+        print(f"\n🏆 {monster.name} defeated {enemy.name}! You earned 🪙{reward}g.")
+        player.add_gold(reward)
+    else:
+        print(f"\nYou were defeated by {enemy.name}...")
+        
+def attack(attacker, defender):
+    damage = max(1, attacker.str - defender.defs // 2)
+    
+     # Critical hit chance
+    crit_chance = min(50, attacker.spd * 5)  # Max 50%
+    if random.randint(1,100) <= crit_chance:
+        damage *= 2
+        print("💥 Critical hit!")
+        
+    defender.hp -= damage
+    print(f"💥 {attacker.name} attacks {defender.name} for {damage} damage!")
+
+def heal(monster, player):
+    if player.potion > 0:
+        heal_amount = 30
+        monster.hp += heal_amount
+        if monster.hp > 100:
+            monster.hp = 100
+        player.potion -= 1
+        print(f"{monster.name} healed for {heal_amount} HP using a potion!")
+    else:
+        print("No potions left!")
+        
+# -------------- Monster Selection ----------------    
+def choose_monster_type(name):
+    print("\nChoose your monster type:")
+    print("(1) 🐉 Dragon  – High STR & HP")
+    print("(2) 🦊 Fox     – High SPD & DEF")
+    print("(3) 🐨 Koala   – Balanced stats")
+
+    choice = input("> ")
+
+    if choice == "1":
+        print(f"\n🐉 You chose Dragon! Strong and powerful.")
+        return Monster(name, hp = 70, str_ = 6, defs = 4, spd = 2)
+    elif choice == "2":
+        print(f"\n🦊 You chose Fox! Quick and clever.")
+        return Monster(name, hp = 50, str_ = 3, defs = 5, spd = 6)
+    elif choice == "3":
+        print(f"\n🐨 You chose Koala! Cute but balanced.")
+        return Monster(name, hp = 60, str_ = 4, defs = 4, spd = 4)
+    else:
+        print("Not a valid selection!")
+        
+
+def main():
+    print("======================")
+    print("👹 MONSTER SHOWDOWN 👹")
+    print("======================")
+    print()
+    print("================= BASIC RULES ======================")
+    print("1. Win all the enemies in battle to win the game!")
+    print("2. Don't let your monster reach 0 HP")
+    print("3. Don't let your monster starve")
+    print("4. Give me HD grade!!!")
+    print("====================================================")
+    print()
+    
+    name = input("👹 What's your monster's name? ")
+    monster = choose_monster_type(name)
+    player = Player()
+    
+    enemies = [
+        Monster("Orc", hp = 50, str_ = 5, defs = 5, spd = 5),
+        Monster("Slime", hp = 30, str_ = 2, defs = 1, spd = 3),
+        Monster("Oni", hp = 40, str_ = 4, defs = 2, spd = 4)
+    ]
+    
+    while monster.is_alive():
+        print("\nChoose an action: (0)Check Stats 🎒 | (1)Feed 🍴 | (2)Train 💪 | (3)Rest 💤 | (4)Buy 🛒 | (5)Battle ⚔️ | (Q)uit ❌")
+        choice = input("> ").upper()
+
+        # --- Selection ---
+        if choice == "0":
+            print("=== YOUR BAG ===")
+            print(f"🪙: {player.gold}g")
+            print(f"🍖: {player.food}")
+            print()
+            print("=== MONSTER STATS ===")
+            monster.status()
+            monster.battle_stats()
+        elif choice == "1":
+            player.feed(monster)
+        elif choice == "2":
+            monster.train()
+        elif choice == "3":
+            monster.rest()
+        elif choice == "4":
+            buy(monster, player)
+        elif choice == "5":
+             if enemies:  # check if there are enemies left
+                enemy = random.choice(enemies)
+                battle(monster, player, enemy)
+                if not enemy.is_alive():
+                    enemies.remove(enemy)
+                if not enemies:  # Win condition
+                    print("\n🏆 Congratulations! You defeated all enemies and won the game! 🎉")
+                    break
+        elif choice == "Q":
+            print("Exited the game!")
+            break
+        else:
+            print("Invalid choice!")
+
+    if not monster.is_alive():
+        print(f"\n💀 {monster.name} has passed away... GAME OVER!")
+
+# -------------- Running the game ---------------- 
+main()
